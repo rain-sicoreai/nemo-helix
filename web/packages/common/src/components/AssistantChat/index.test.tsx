@@ -19,7 +19,7 @@ import {
   ThemeProvider as KaizenThemeProvider,
   TooltipProvider,
 } from '@nvidia/foundations-react-core';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ChatCompletion, ChatCompletionChunk } from 'openai/resources/index.mjs';
 import type { Stream } from 'openai/streaming.mjs';
@@ -332,6 +332,23 @@ describe('AssistantChat', { timeout: interactionTimeoutMs }, () => {
     },
     interactionTimeoutMs
   );
+
+  it('keeps composed text in the controlled composer input during IME composition', () => {
+    renderAssistantChat(<AssistantChat model="test-model" workspace="default" />);
+    const prompt = screen.getByRole('textbox', { name: /Task prompt/i });
+
+    fireEvent.compositionStart(prompt);
+    const composingChange = createEvent.change(prompt, { target: { value: 'ni' } });
+    Object.defineProperty(composingChange, 'isComposing', { value: true });
+    fireEvent(prompt, composingChange);
+
+    expect(prompt).toHaveValue('ni');
+
+    fireEvent.compositionEnd(prompt);
+    fireEvent.change(prompt, { target: { value: '你好' } });
+
+    expect(prompt).toHaveValue('你好');
+  });
 
   it('resends a prompt after a failed reply without the failed turn in its history', async () => {
     mocks.createChatCompletion.mockRejectedValueOnce(new Error('503 Service Unavailable'));

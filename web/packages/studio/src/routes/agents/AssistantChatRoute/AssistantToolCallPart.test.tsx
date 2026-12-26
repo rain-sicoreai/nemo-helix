@@ -37,6 +37,7 @@ const renderPart = async ({
         args={args}
         argsText={JSON.stringify(args)}
         resume={vi.fn()}
+        respondToApproval={vi.fn()}
         status={{ type: 'complete' }}
         toolCallId={`toolu_${toolName}`}
         toolName={toolName}
@@ -143,6 +144,7 @@ describe('AssistantToolCallPart', () => {
       addResult: vi.fn(),
       argsText: '',
       resume: vi.fn(),
+      respondToApproval: vi.fn(),
       toolCallId: 'toolu_group',
       toolName: ASSISTANT_SUBTLE_TOOL_GROUP_NAME,
       type: 'tool-call',
